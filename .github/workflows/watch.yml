@@ -1,0 +1,30 @@
+name: Aachen Termin Watch
+
+on:
+  schedule:
+    - cron: "7 */4 * * *"   # start a fresh watcher every 4 h (the new one replaces the old)
+  workflow_dispatch: {}      # "Run workflow" button to start right away
+
+concurrency:
+  group: termin-watch
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Watch for appointments
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          CUTOFF_DATE: ${{ vars.CUTOFF_DATE || '2027-02-10' }}
+          INTERVAL_SEC: "180"
+          RUN_MINUTES: "345"
+        run: python check_termin.py
